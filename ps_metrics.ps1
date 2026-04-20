@@ -110,7 +110,7 @@ function Read-Counter-SumAllInstances {
                 $found++
             } catch {}
         }
-        return ($found -gt 0) ? $total : $null
+        if ($found -gt 0) { return $total } else { return $null }
     } catch { return $null }
 }
 
@@ -170,7 +170,8 @@ while ($true) {
 
     # ── W3SVC_W3WP - Active Requests (sum all app pools, 0 when idle) ─────────
     $w3Active = Read-Counter-SumAllInstances -category "W3SVC_W3WP" -counter "Active Requests"
-    Send-Gauge -metric "w3wp.active_requests" -value ([double]($w3Active ?? 0)) -tags $tags
+    $w3ActiveVal = if ($w3Active -ne $null) { $w3Active } else { 0 }
+    Send-Gauge -metric "w3wp.active_requests" -value ([double]$w3ActiveVal) -tags $tags
 
     Start-Sleep -Seconds $interval
 }
